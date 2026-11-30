@@ -1,0 +1,8 @@
+# Optional inference/training stack. The training script creates a stricter
+# requirements-models.lock next to the artifacts with the exact package set.
+scikit-learn==1.6.1
+xgboost==3.4.1
+lightgbm==4.6.0
+catboost==1.2.10
+pandas>=2.2,<3
+joblib>=1.4,<2

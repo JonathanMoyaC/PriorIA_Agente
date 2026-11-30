@@ -1,0 +1,91 @@
+{
+  "model": "lightgbm",
+  "model_version": "prioria_v6_multimodal_1.0",
+  "target": "triage_category",
+  "classes": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "class_to_int": {
+    "C1": 0,
+    "C2": 1,
+    "C3": 2,
+    "C4": 3,
+    "C5": 4
+  },
+  "features": [
+    "chief_complaint",
+    "sex",
+    "arrival_mode",
+    "age",
+    "temperature_c",
+    "systolic_bp",
+    "diastolic_bp",
+    "spo2_pct",
+    "respiratory_rate",
+    "glasgow",
+    "eva"
+  ],
+  "numeric_features": [
+    "age",
+    "temperature_c",
+    "systolic_bp",
+    "diastolic_bp",
+    "spo2_pct",
+    "respiratory_rate",
+    "glasgow",
+    "eva"
+  ],
+  "categorical_features": [
+    "sex",
+    "arrival_mode"
+  ],
+  "text_representation": "TF-IDF español, unigramas y bigramas; vectorizador incluido en pipeline",
+  "source_columns": {
+    "target": "CAT",
+    "chief_complaint": "MOTIVO_CONSULTA",
+    "group_only": "ID_PACIENTE"
+  },
+  "group_split": "StratifiedGroupKFold, 5 folds, fold 0; grouped by patient ID",
+  "patient_id_used_as_feature": false,
+  "patient_rows_train": 56295,
+  "patient_rows_test": 13543,
+  "coverage_threshold": 0.2,
+  "coverage": {
+    "chief_complaint": 1.0,
+    "sex": 1.0,
+    "arrival_mode": 1.0,
+    "age": 1.0,
+    "temperature_c": 0.8422062487471005,
+    "systolic_bp": 0.828918353904751,
+    "diastolic_bp": 0.8286749334173372,
+    "spo2_pct": 0.8390274635585212,
+    "respiratory_rate": 0.8149001976001604,
+    "glasgow": 0.7379363670208197,
+    "eva": 0.5726681749190985
+  },
+  "test_metrics": {
+    "accuracy": 0.7842427822491324,
+    "balanced_accuracy": 0.5913025489144419,
+    "macro_f1": 0.5106161110754722,
+    "recall_C1": 0.5222222222222223,
+    "recall_C2": 0.5752351097178683,
+    "recall_C3": 0.8947551233067037,
+    "recall_C4": 0.6176336226587483,
+    "recall_C5": 0.3466666666666667
+  },
+  "versions": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "joblib": "1.6.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.10"
+  },
+  "created_utc": "2026-11-29T21:24:41.156075+00:00"
+}

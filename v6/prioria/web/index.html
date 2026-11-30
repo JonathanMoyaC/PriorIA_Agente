@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriorIA · Simulador V5</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#12263a;background:#edf2f6}
+    *{box-sizing:border-box}body{margin:0}.top{background:linear-gradient(110deg,#103a71,#0b5d6b);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .top h1{margin:0;font-size:22px}.top p{margin:4px 0 0;color:#d8e9f2;font-size:13px}.version{font-size:12px;border:1px solid #ffffff60;border-radius:20px;padding:6px 10px;white-space:nowrap}
+    main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;padding:16px;max-width:1800px;margin:auto}.card{background:#fff;border:1px solid #dce4eb;border-radius:12px;box-shadow:0 2px 8px #163c5710}
+    aside{padding:16px;height:fit-content}h2{font-size:16px;margin:0 0 12px}.field{margin:0 0 11px}.field label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:#354d62;margin-bottom:4px}.field input{width:100%;border:1px solid #cad5df;border-radius:7px;padding:7px 8px;font:inherit;color:#152d43;background:#fff}.field .hint{font-weight:400;color:#728295}.divider{border:0;border-top:1px solid #e3e9ef;margin:14px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fixed{font-size:12px;color:#486174;background:#f1f6f8;padding:8px;border-radius:7px;margin:8px 0 12px}.run{width:100%;border:0;border-radius:8px;background:#0c6477;color:white;padding:10px;font-size:14px;font-weight:700;cursor:pointer}.run:disabled{opacity:.55;cursor:wait}
+    .content{padding:12px}.message{font-size:13px;color:#50677a;margin:0 0 10px}.stage{width:100%;aspect-ratio:1585/992;background:#e9edf0;border-radius:9px;overflow:hidden;position:relative}canvas{width:100%;height:100%;display:block}.tooltip{display:none;position:absolute;background:#132e49;color:white;padding:5px 8px;border-radius:5px;font-size:12px;pointer-events:none;white-space:nowrap}.tabs{display:flex;gap:8px;margin:2px 0 12px}.tabs button{border:1px solid #cad5df;background:#fff;color:#29445a;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}.tabs button.active{background:#dceef3;border-color:#26839a;color:#075569}.tab-panel[hidden]{display:none}.state-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.state-item{background:#f3f6f9;border-radius:8px;padding:10px;font-size:11px;color:#637487}.state-item b{display:block;font-size:20px;color:#153b55;margin-top:3px}
+    .controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:10px}.controls button{border:1px solid #cad5df;background:#fff;border-radius:7px;padding:7px 10px;font-weight:650;cursor:pointer;color:#29445a}.controls button.active{background:#dceef3;border-color:#26839a;color:#075569}.clock{margin-left:auto;font:700 17px ui-monospace,Consolas,monospace;color:#12354d}.timeline{display:flex;align-items:center;gap:9px;margin-top:8px;font:12px ui-monospace,Consolas,monospace;color:#586d7d}.timeline input{width:100%;accent-color:#0d7084}.metrics{display:grid;grid-template-columns:repeat(5,minmax(90px,1fr));gap:8px;margin-top:11px}.metrics.kpi{grid-template-columns:repeat(6,minmax(90px,1fr))}.metric{background:#f3f6f9;border-radius:8px;padding:8px 10px;font-size:11px;color:#637487}.metric strong{display:block;font-size:19px;color:#153b55;margin-top:3px}.metric small{display:block;font-size:11px;color:#526f82;margin-top:2px}.legend,.note{font-size:11px;color:#6b7c8c;line-height:1.5;margin-top:10px}.status{font-size:12px;color:#4a677b;margin-left:4px}.summary{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#37556b;margin-top:10px}.summary b{color:#173e59}.downloads{display:flex;gap:8px;margin-top:10px}.downloads button{border:1px solid #cad5df;background:white;color:#29445a;border-radius:7px;padding:6px 9px;font-size:11px;cursor:pointer}.downloads button:disabled{opacity:.45;cursor:not-allowed}.alert{display:none;color:#9d2b2b;background:#fff0ef;padding:9px;border-radius:7px;margin-top:8px;font-size:12px}
+    .dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.chart-card{border:1px solid #e1e8ee;border-radius:9px;padding:14px;background:#fff;min-width:0}.chart-card h3{font-size:16px;color:#29465b;margin:0 0 10px}.chart-note{font-size:12px;color:#627789;line-height:1.4;margin-top:8px}.bars{height:205px;display:flex;align-items:stretch;justify-content:flex-start;gap:8px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid #dce4eb;padding:6px 4px 8px;scrollbar-width:thin;scrollbar-color:#9db0bd #edf2f6}.bar-item{min-width:62px;flex:0 0 62px;height:100%;display:grid;grid-template-rows:22px 1fr 42px;justify-items:center;align-items:end;gap:5px}.bar-value{font-size:12px;font-weight:650;color:#36556d;white-space:nowrap}.bar-track{height:122px;width:100%;display:flex;align-items:flex-end;justify-content:center}.bar-track i{display:block;width:min(76%,34px);min-height:3px;background:#20809a;border-radius:5px 5px 0 0}.bar-label{width:100%;min-height:36px;font-size:11px;font-weight:600;line-height:1.15;color:#425e73;white-space:normal;overflow-wrap:anywhere;text-align:center;display:flex;align-items:flex-start;justify-content:center}.bars.arrivals{height:175px;gap:2px;overflow:hidden;padding:6px 1px 4px}.bars.arrivals .bar-item{min-width:0;flex:1 1 0;grid-template-rows:16px 1fr 18px;gap:2px}.bars.arrivals .bar-value{font-size:9px;font-weight:600}.bars.arrivals .bar-track{height:122px}.bars.arrivals .bar-track i{width:68%;max-width:18px;min-height:2px}.bars.arrivals .bar-label{min-height:16px;font-size:9px;white-space:nowrap;overflow-wrap:normal}.bars.focus-bars{height:160px;justify-content:center;gap:6px;overflow-x:auto;padding:4px 2px 6px}.bars.focus-bars .bar-item{min-width:54px;max-width:108px;flex:1 1 72px;grid-template-rows:20px 1fr 36px;gap:3px}.bars.focus-bars .bar-value{font-size:13px;font-weight:700}.bars.focus-bars .bar-track{height:94px}.bars.focus-bars .bar-track i{width:min(84%,48px);min-height:4px}.bars.focus-bars .bar-label{font-size:11px;font-weight:650;line-height:1.15;min-height:34px}.focus-chart h3{font-size:16px;margin-bottom:10px}.chart-card.wide{grid-column:1/-1}.chart-empty{font-size:13px;color:#7d8b97;padding:20px 0}.abandon-value{font-size:32px;color:#b33c3c;font-weight:750}.abandon-track{height:16px;background:#f1e6e6;border-radius:20px;overflow:hidden;margin:12px 0}.abandon-track i{display:block;height:100%;background:#c95555;border-radius:20px}
+    @media(max-width:900px){main{grid-template-columns:1fr}.metrics,.metrics.kpi{grid-template-columns:repeat(3,1fr)}.top{padding:13px 16px}}
+    @media(max-width:600px){.dashboard{grid-template-columns:1fr}.chart-card.wide{grid-column:auto}.chart-card{padding:12px}.bars{height:195px;gap:6px}.bars.focus-bars{height:150px;gap:4px;padding-inline:2px}.bars.focus-bars .bar-item{min-width:48px;flex-basis:64px}.bars.focus-bars .bar-track{height:86px}.bars.focus-bars .bar-value{font-size:12px}.bars.focus-bars .bar-label{font-size:10px}.bar-item{min-width:56px;flex-basis:56px}.bar-label{font-size:10px}.bars.arrivals{height:155px;gap:1px;padding-inline:0}.bars.arrivals .bar-track{height:106px}.bars.arrivals .bar-label{font-size:8px}.metrics.kpi{grid-template-columns:repeat(2,1fr)}}
+
+    .effect-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.effect-card{background:#f3f6f9;border-radius:8px;padding:10px 12px;font-size:12px;color:#425d71}.effect-card strong{display:block;color:#163b55;font-size:13px;margin-bottom:5px}.effect-values{display:flex;flex-wrap:wrap;gap:8px 16px}.effect-values b{color:#173e59}.tree-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.tree-controls select{padding:6px;border:1px solid #cad5df;border-radius:7px}.tree-follow{display:flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;color:#526f82}.beam-tree-wrap{overflow:auto;border:1px solid #e1e8ee;border-radius:8px;background:#fbfcfd;min-height:170px;max-height:520px}.beam-tree-wrap svg{display:block;min-width:100%;height:auto}.tree-info{font-size:12px;line-height:1.5;color:#405c70;background:#f3f6f9;border-radius:7px;padding:9px 11px;margin-top:8px}.tree-node{cursor:pointer}.tree-node circle{stroke:#738391;stroke-width:1.5}.tree-node.retained circle{fill:#a8d98c}.tree-node.pruned circle{fill:#e5e9ed}.tree-node.root circle{fill:#f5f7f9}.tree-node.selected-path circle{stroke:#07677b;stroke-width:4}.tree-node text{font:10px system-ui,sans-serif;fill:#173247;text-anchor:middle;pointer-events:none}.tree-edge{stroke:#647889;stroke-width:1.2;fill:none;marker-end:url(#arrow)}.tree-edge.selected{stroke:#07677b;stroke-width:3}.tree-level{font:11px system-ui,sans-serif;fill:#526f82;text-anchor:middle}.comparison-table{width:100%;border-collapse:collapse;font-size:12px;min-width:690px}.comparison-table th,.comparison-table td{padding:7px 8px;border-bottom:1px solid #e8edf1;text-align:right;white-space:nowrap}.comparison-table th:first-child,.comparison-table td:first-child{text-align:left}.comparison-table thead th{color:#39576d;background:#f5f8fa}.comparison-table tbody tr.highlight{background:#edf7f2}.chart-card.wide{min-width:0}
+    .tree-node.future-path circle{stroke:#96a8b6;stroke-dasharray:4 3}.tree-node.route-current circle{fill:#d9f2f4;stroke:#005e6b;stroke-width:5;filter:drop-shadow(0 0 5px #21a4b4)}.tree-node.route-current text{font-weight:700}.tree-node text{font:9.5px system-ui,sans-serif}.tree-edge.selected{stroke:#91a4b2;stroke-width:2;stroke-dasharray:5 4}.tree-edge.route-traversed{stroke:#0095a8;stroke-width:3;marker-end:url(#arrowSelected)}.tree-edge.route-entering{stroke:#0095a8;stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;marker-end:url(#arrowSelected);animation:traceRoute .45s ease forwards}.tree-legend{display:flex;flex-wrap:wrap;gap:12px;margin:7px 0;color:#526f82;font-size:11px}.tree-legend span{display:inline-flex;align-items:center;gap:5px}.tree-legend i{width:11px;height:11px;border:1px solid #738391;border-radius:50%;display:inline-block}.tree-legend .retained{background:#a8d98c}.tree-legend .pruned{background:#e5e9ed}.tree-legend .route{background:#d9f2f4;border:2px solid #0095a8}@keyframes traceRoute{to{stroke-dashoffset:0}}
+    .tree-node circle{stroke-width:1.3}.tree-node.selected-path circle{stroke-width:3}.tree-node.route-current circle{stroke-width:4}.tree-node .tree-node-label{font:10px system-ui,sans-serif;fill:#173247;text-anchor:middle;pointer-events:none}.tree-node.route-current .tree-node-label{font-weight:700}.tree-controls strong{font-size:12px;color:#24627a}.tree-live-indicator{color:#0095a8;font-size:14px;line-height:1} .agent-timebar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border:1px solid #cfe0e7;background:#f2f8fa;border-radius:9px;margin:10px 0}.agent-clock-readout{display:grid;gap:2px}.agent-clock-readout span{font-size:11px;color:#5a7181}.agent-clock-readout strong{font:700 20px ui-monospace,Consolas,monospace;color:#123f57}.agent-time-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.agent-time-controls button,.agent-time-controls select{border:1px solid #cad5df;background:#fff;border-radius:7px;padding:6px 9px;color:#29445a;font:inherit;font-size:12px}.agent-time-controls button{font-weight:700;cursor:pointer}.agent-time-controls button.active{background:#dceef3;border-color:#26839a;color:#075569}.agent-time-controls button:disabled,.agent-time-controls select:disabled{opacity:.5;cursor:not-allowed}.agent-help{background:#f7f9fb;border:1px solid #e1e8ee;border-radius:8px;padding:9px 12px;margin:10px 0;font-size:12px;color:#425d70;line-height:1.45}.agent-help summary{font-weight:700;cursor:pointer;color:#29465b}.agent-help p{margin:8px 0 0}.agent-help ul{margin:7px 0;padding-left:20px}.agent-help li{margin:4px 0}
+    .prioria-notice{padding:10px 12px;border:1px solid #efcf91;background:#fff8e8;border-radius:8px;color:#644b20;font-size:12px;line-height:1.45;margin:8px 0 12px}.prioria-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;background:#f2f7fa;border:1px solid #dae5eb;border-radius:9px}.prioria-toolbar button,.prioria-action{border:0;border-radius:7px;padding:10px 16px;background:#0f6676;color:#fff;font-weight:700;cursor:pointer}.prioria-toolbar button:disabled,.prioria-action:disabled{opacity:.55;cursor:not-allowed}.prioria-clock{font:700 22px ui-monospace,Consolas,monospace;color:#173f57}.prioria-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.prioria-field{display:grid;gap:5px;color:#486174;font-size:12px}.prioria-field input,.prioria-field select,.prioria-field textarea{width:100%;padding:8px;border:1px solid #cbd7df;border-radius:7px;font:inherit;color:#203b50;background:#fff}.prioria-field textarea{min-height:88px;resize:vertical}.prioria-vitals{padding:12px;border:1px solid #dbe4ea;border-radius:9px;background:#fbfcfd;margin:10px 0}.prioria-vitals h3{margin:0 0 5px}.prioria-progress{font-size:12px;color:#497184;min-height:18px}.prioria-result{border:1px solid #dbe4ea;border-radius:9px;background:#f8fafb;padding:12px;margin:12px 0}.prioria-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.prioria-model{border-radius:8px;padding:10px;background:#fff;border:1px solid #e0e7ec;font-size:12px;color:#486174}.prioria-model b{display:block;color:#173f57;margin-bottom:4px}.prioria-model strong{font-size:18px}.prioria-output{font-size:14px;line-height:1.5;color:#29495c}.prioria-small{font-size:11px;color:#637a89;line-height:1.45}.prioria-wait{display:inline-block;font-size:19px;font-weight:800;color:#0b6879;margin-top:5px}.prioria-category-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:12px}.prioria-category-row .prioria-field{min-width:180px}.prioria-inline-status{font-size:12px;color:#4b6879}
+    @media(max-width:760px){.prioria-grid,.prioria-models{grid-template-columns:1fr}.prioria-category-row{align-items:stretch}}
+  </style>
+</head>
+<body>
+  <header class="top"><div><h1>PriorIA · Simulador de urgencias</h1><p>Pacientes y equipo de salud en una jornada compartida</p></div><span class="version">V6.0.1 · FastAPI + Canvas</span></header>
+  <main>
+    <aside class="card">
+      <h2>Escenario</h2>
+      <div class="field"><label for="seed">Semilla</label><input id="seed" type="number" value="20261124" min="0" max="2000000000"></div>
+      <div class="row"><div class="field"><label for="days">Días a medir</label><input id="days" type="number" value="1" min="1" max="7"></div><div class="field"><label for="warmup">Calentamiento (días)</label><input id="warmup" type="number" value="1" min="0" max="3"></div></div>
+      <div class="fixed">Volumen de referencia fijo: <b>100 pacientes/día</b>. La curva horaria es estocástica, con máximo supuesto a las 16:00; todavía no está calibrada con DEIS.</div>
+      <div class="fixed">Prioridad C1: ingreso directo a reanimación, sin salas de espera ni abandono; después de la atención, hospitalización.</div>
+      <div class="row"><div class="field"><label for="demand">Multiplicador demanda</label><input id="demand" type="number" value="1.0" min="0.5" max="2" step="0.1"></div><div class="field"><label for="adoption">Adopción PriorIA</label><input id="adoption" type="number" value="0.6" min="0" max="1" step="0.05"></div></div>
+      <hr class="divider"><h2>Recursos</h2>
+      <div class="row"><div class="field"><label for="admission">Admisión</label><input id="admission" type="number" value="2" min="1" max="3"></div><div class="field"><label for="cabins">Cabinas PriorIA</label><input id="cabins" type="number" value="5" min="1" max="5"></div></div>
+      <div class="row"><div class="field"><label for="triageStations">Puestos triage</label><input id="triageStations" type="number" value="2" min="1" max="2"></div><div class="field"><label for="triageNurses">Enfermería triage</label><input id="triageNurses" type="number" value="3" min="1" max="3"></div></div>
+      <div class="field"><label for="attentionNurses">Enfermería atención <span class="hint">sin máximo</span></label><input id="attentionNurses" type="number" value="3" min="1"></div>
+      <div class="row"><div class="field"><label for="internists">Internistas</label><input id="internists" type="number" value="3" min="0" max="8"></div><div class="field"><label for="traumatologists">Traumatólogos</label><input id="traumatologists" type="number" value="3" min="0" max="8"></div></div>
+      <div class="row"><div class="field"><label for="surgeons">Cirujanos</label><input id="surgeons" type="number" value="2" min="0" max="8"></div><div class="field"><label for="beds">Camillas reanimación</label><input id="beds" type="number" value="2" min="1" max="2"></div></div>
+      <div class="row"><div class="field"><label for="generalChairs">Sillas generales</label><input id="generalChairs" type="number" value="72" min="0" max="72"></div><div class="field"><label for="c2Chairs">Sillas C2</label><input id="c2Chairs" type="number" value="30" min="0" max="30"></div></div>
+      <button class="run" id="run">Ejecutar comparación pareada (4 políticas)</button><div class="status" id="runStatus"></div><div class="note">Este botón y el de la pestaña Agente ejecutan la misma comparación con la configuración de esta barra y los controles del agente.</div><div class="alert" id="alert"></div>
+      <div class="note">El calentamiento conserva pacientes y recursos activos al inicio del período medido. Sus llegadas no se incluyen en las métricas de la jornada observada.</div>
+    </aside>
+    <section class="card content">
+      <p class="message" id="message">Ejecuta una comparación pareada para ver el flujo sin PriorIA y con PriorIA.</p>
+      <div class="tabs"><button class="active" data-tab="simulationPanel">Simulación</button><button data-tab="indicatorsPanel">Indicadores</button><button data-tab="agentPanel">Agente</button><button data-tab="prioriaPanel">PriorIA</button></div>
+      <div id="simulationPanel" class="tab-panel">
+      <div id="pairedAnimationControls" class="fixed" style="display:none;align-items:center;gap:10px;flex-wrap:wrap"><label for="animationArm"><b>Animación del flujo</b></label><select id="animationArm"><option value="prioria_beam">Con PriorIA · haz de búsqueda</option><option value="prioria_beam_flexible">PriorIA · haz + enfermería flexible</option><option value="traditional">Sin PriorIA · flujo tradicional</option></select><span class="hint" id="animationDescription">La animación y el árbol representan la misma corrida.</span></div><div class="stage"><canvas id="scene"></canvas><div class="tooltip" id="tooltip"></div></div>
+      <div class="controls"><button id="play" class="active">▶ Reproducir</button><button id="reset">↺ Inicio</button><span id="speeds"></span><span class="clock" id="clock">Día 1 · 00:00:00</span></div>
+      <div class="timeline"><span>Inicio</span><input id="seek" type="range" min="0" max="86400" step="60" value="0" disabled><span id="endLabel">Día 1</span></div>
+      <div class="metrics"><div class="metric">Llegaron durante la medición<strong id="arrived">—</strong></div><div class="metric">En la unidad<strong id="inside">—</strong></div><div class="metric">En espera<strong id="waiting">—</strong></div><div class="metric">En atención<strong id="care">—</strong></div><div class="metric">Egresaron<strong id="departed">—</strong></div></div>
+      </div>
+      <div id="indicatorsPanel" class="tab-panel" hidden>
+      <div class="chart-card wide" id="pairedEffects" style="display:none;margin-bottom:12px"><h3>Comparación pareada de PriorIA y reasignación de enfermería</h3><div id="comparisonTable"></div><div id="comparisonEffects" class="effect-grid"></div><div class="chart-note">Cuatro políticas usan la misma cohorte, recursos y sorteos: flujo tradicional, PriorIA reactivo, PriorIA con haz y PriorIA con haz más apoyo temporal de triage a atención. El cuarto brazo permite aislar el aporte de reasignar enfermeras sobre el mismo planificador de haz.</div></div>
+      <div class="metrics kpi"><div class="metric">Altas<strong id="kpiDischarged">—</strong></div><div class="metric">Hospitalizados<strong id="kpiHospitalized">—</strong></div><div class="metric">Abandono<strong id="kpiAbandonment">—</strong></div><div class="metric">LOS promedio<strong id="kpiLos">—</strong></div><div class="metric">Tasa hospitalización<strong id="kpiHospRate">—</strong></div><div class="metric">Usaron cabina PriorIA<strong id="kpiPriorIAPatients">—</strong><small id="kpiPriorIAPercent">—</small></div></div>
+      <div class="dashboard">
+        <div class="chart-card"><h3>Número de llegadas por hora</h3><div class="bars arrivals" id="arrivalsChart"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Histograma de las 24 horas; cada barra representa las llegadas durante esa hora.</div></div>
+        <div class="chart-card focus-chart"><h3>Pacientes por categoría</h3><div class="bars focus-bars" id="categoriesChart"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Categoría asignada a las personas que llegaron durante el período medido.</div></div>
+        <div class="chart-card"><h3>Abandono del servicio</h3><div id="abandonChart"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Porcentaje de la cohorte medida que abandonó antes de completar la atención.</div></div>
+        <div class="chart-card"><h3>Tiempos promedio por etapa y permanencia</h3><div class="bars" id="waitChart"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Llegada a categorización completa incluye admisión en la ruta tradicional, espera y servicio; PriorIA evita admisión. “Llegada a inicio” muestra el tiempo hasta comenzar el triage (incluye admisión solo en la ruta tradicional); “Duración” separa el servicio. Se desglosa el total por PriorIA y triage humano. C1 omite triage rutinario. Atención: triage completo al primer llamado. LOS: llegada hasta alta u hospitalización.</div></div>
+        <div class="chart-card"><h3>Estados de la cohorte al cierre del seguimiento</h3><div class="state-list" id="stateList"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Estados exclusivos: no atendido (sin triage ni inicio de atención), categorizado (triage completo y sin primera atención), esperando reevaluación (tras el procedimiento de tratamiento) o atendido (primera atención iniciada o completada).</div></div>
+        <div class="chart-card focus-chart"><h3>Utilización de recursos físicos</h3><div class="bars focus-bars" id="utilPhysical"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Sillas generales, sillas C2 y boxes: minutos ocupados sobre capacidad-tiempo disponible.</div></div>
+        <div class="chart-card focus-chart"><h3>Utilización de recursos humanos</h3><div class="bars focus-bars" id="utilHuman"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Médicos por especialidad, enfermería fija de triage y atención, apoyo prestado de triage a atención, y admisión. El apoyo se muestra aparte de la dotación fija.</div></div>
+        <div class="chart-card focus-chart"><h3>Utilización de cabinas PriorIA</h3><div class="bars focus-bars" id="utilPriorIA"><div class="chart-empty">Ejecuta una simulación</div></div><div class="chart-note">Se informa el total y cada cabina por separado. La utilización puede ser baja porque la validación dura 1–5 minutos y el denominador considera toda la ventana de simulación.</div></div>
+      </div>
+      <div class="chart-note">Espera de hospitalización: demora aleatoria de 2–4 horas tras la decisión; es un supuesto y no modela una cola finita de camas. Observación posterior a la atención: 30–120 minutos. Espera de reevaluación: desde el fin del procedimiento hasta el llamado; una espera abierta se censura al límite de seguimiento.</div>
+      <div class="summary" id="summary"></div><div class="downloads"><button id="downloadPatients" disabled>CSV pacientes</button><button id="downloadTrace" disabled>JSONL eventos</button></div><div class="legend">Pacientes: C1 rojo · C2 naranjo · C3 amarillo · C4 azul · C5 verde. Personal: médicos por especialidad · enfermería azul · admisión dorado. Pasa el cursor para identificar a cada agente.</div>
+      </div>
+      <div id="agentPanel" class="tab-panel" hidden>
+        <p class="message">PriorIA se integra al flujo clínico completo. En cada punto de asignación, la búsqueda en haz evalúa pacientes y médicos/boxes factibles; la prioridad clínica y la compatibilidad siguen siendo restricciones estrictas.</p>
+        <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:10px 0">
+          <label class="metric">Ancho del haz B<input id="agentB" type="number" min="1" max="100" value="20"><small>Número de planes que conserva por capa.</small></label>
+          <label class="metric">Profundidad H<input id="agentH" type="number" min="1" max="20" value="5"><small>Máximo de asignaciones por despacho; no son minutos futuros.</small></label>
+          <label class="metric">Variabilidad de servicio<select id="agentVar"><option value="0.1">±10%</option><option value="0.25" selected>±25%</option><option value="0.5">±50%</option></select><small>Rango de las duraciones triangulares.</small></label>
+          <label class="metric">Duración reevaluación<select id="agentReevalDur"><option value="0.5">0,5×</option><option value="0.75" selected>0,75×</option><option value="1">1×</option></select><small>Factor de duración para reevaluaciones.</small></label>
+          <label class="metric">Umbral apoyo de triage<select id="agentFloatThreshold"><option value="50">50%</option><option value="60">60%</option><option value="65" selected>65%</option><option value="70">70%</option><option value="75">75%</option><option value="80">80%</option><option value="90">90%</option></select><small>Uso de atención en los últimos 15 min; se prueba solo en el cuarto brazo.</small></label>
+        </div>
+        <details class="agent-help"><summary>Por qué sirven y cómo probarlos</summary>
+          <ul><li><b>B</b> controla cuántos planes parciales sobreviven en cada capa; <b>H</b>, las asignaciones que considera en el despacho actual. Más búsqueda puede aumentar el cómputo, pero no garantiza mejores métricas.</li><li><b>Variabilidad</b> y <b>duración de reevaluación</b> son supuestos comunes a las cuatro políticas.</li><li><b>Umbral de apoyo</b> activa el préstamo temporal de una enfermera de triage solo cuando la utilización de enfermería de atención supera ese porcentaje durante una ventana móvil completa de 15 minutos. La regla conserva una enfermera disponible en triage, se suspende si hay pacientes esperando triage o C1 pendiente y devuelve a la enfermera al terminar la tarea. Usa una salida con histéresis de 15 puntos para evitar oscilaciones.</li></ul>
+          <p>Para evaluar B/H, deja fijo el escenario y cambia un control por vez. Para evaluar el apoyo de enfermería, compara “haz + enfermería flexible” con “búsqueda en haz” usando la misma semilla y recursos: esa diferencia aísla la política de reasignación. El umbral es una hipótesis de sensibilidad, no un parámetro clínico validado.</p>
+          <p>El botón de esta pestaña y el de la barra lateral ejecutan la misma comparación de cuatro políticas con todos los parámetros actuales. El tiempo de cómputo incluye el motor y la búsqueda, y depende del equipo.</p>
+        </details>
+        <button id="runAgent" class="run">Ejecutar comparación pareada (4 políticas)</button> <span id="agentStatus" class="chart-note"></span>
+        <div id="agentAlert" class="alert"></div>
+        <div class="dashboard" id="agentResults" style="display:none">
+          <div class="chart-card wide"><h3>Resultados: sin PriorIA y con PriorIA</h3><div id="agentTable"></div><div id="agentEffects" class="effect-grid"></div><div class="chart-note">Separa el efecto del flujo de ingreso del aporte incremental del algoritmo. Una diferencia favorable en esta corrida sintética no demuestra por sí sola eficacia en una unidad real.</div></div>
+          <div class="chart-card"><h3>Espera acumulada por paciente</h3><div class="bars focus-bars" id="agentWaitChart"></div></div>
+          <div class="chart-card"><h3>Abandono y pacientes no consultados</h3><div class="bars focus-bars" id="agentOutcomeChart"></div><div class="chart-note">El haz incorpora un riesgo sintético de abandono en su utilidad; la tasa mostrada es el desenlace observado en la simulación.</div></div>
+          <div class="chart-card wide"><h3>Árbol de búsqueda en haz</h3>
+            <div class="tree-controls"><span class="tree-live-indicator" aria-hidden="true">●</span><strong>Seguimiento automático del reloj</strong><span id="treePlaybackState" class="chart-note">El árbol aparecerá al comenzar una decisión de asignación.</span></div>
+            <div id="treeSummary" class="chart-note">El árbol aparecerá automáticamente cuando PriorIA inicie una decisión de asignación durante la reproducción.</div>
+            <div class="agent-timebar">
+              <div class="agent-clock-readout"><span>Tiempo transcurrido de la simulación</span><strong id="agentClock">Día 1 · 00:00:00</strong><span id="agentPlaybackState">Sin simulación cargada</span></div>
+              <div class="agent-time-controls"><button id="agentPlay" disabled>▶ Reproducir</button><button id="agentReset" disabled>↺ Inicio</button><label>Velocidad <select id="agentSpeed" disabled><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="30" selected>×30</option><option value="60">×60</option><option value="80">×80</option><option value="120">×120</option></select></label></div>
+            </div>
+            <div class="beam-tree-wrap"><svg id="beamTree" role="img" aria-label="Árbol de búsqueda en haz"></svg></div>
+            <div class="tree-legend"><span><i class="retained"></i>Alternativa retenida</span><span><i class="pruned"></i>Alternativa podada</span><span><i class="route"></i>Ruta escogida por PriorIA</span></div>
+            <div id="treeNodeInfo" class="tree-info">El árbol sigue el reloj sin selección manual. Aparece cuando PriorIA inicia un despacho factible; la llegada de un paciente puede preceder a ese momento si los recursos siguen ocupados.</div>
+            <div id="nurseFloatStatus" class="tree-info">El panel mostrará decisiones de apoyo de enfermería al reproducir la política flexible.</div>
+            <div class="chart-note">Cada nivel es una asignación alternativa y el árbol se abre hacia la derecha al avanzar el reloj 2D. H limita las asignaciones del despacho actual, no pacientes futuros. Se muestran las ramas retenidas y hasta cuatro alternativas podadas por nivel. El haz maximiza asignaciones factibles, favorece espera y riesgo sintético, y balancea carga médica. El árbol reproduce la búsqueda registrada; el riesgo es un supuesto, no una predicción clínica validada. La política flexible se compara en un cuarto brazo y sus reasignaciones aparecen en el panel inferior.</div>
+          </div>
+        </div>
+        <div class="chart-note">Comparación pareada: mismas llegadas, perfiles, semilla, recursos y desenlaces aleatorios por paciente. Reevaluación con el mismo médico y box; prioridad estricta C1, C2, C3, reevaluación, C4, C5. Las distribuciones y el riesgo de abandono son supuestos sintéticos.</div>
+      </div>
+      <div id="prioriaPanel" class="tab-panel" hidden>
+        <p class="message">Ingresa a la cabina como paciente. La interacción genera signos vitales sintéticos editables, recibe las salidas de tres modelos cuando sus artefactos están instalados y pasa por validación humana antes de crear el episodio.</p>
+        <div class="prioria-notice"><b>Demostración académica:</b> no usar para atención real. No ingreses nombre, RUT ni otros identificadores. Los signos vitales son simulados. La validación humana se representa mediante la categoría que confirma quien opera la demo. Para completar el recorrido, el simulador asigna medicina interna como especialidad por defecto; la cabina no predice diagnóstico ni especialidad.</div>
+        <div class="prioria-toolbar"><button id="startInteraction">Iniciar interacción · 5 minutos</button><div><span id="interactionStatus" class="prioria-inline-status">Ejecuta una comparación pareada para cargar el escenario antes de iniciar.</span></div><div><span class="prioria-small">Tiempo restante</span><br><strong id="interactionClock" class="prioria-clock">05:00</strong></div></div>
+        <div id="prioriaForm" hidden>
+          <h3>1. Datos de ingreso</h3>
+          <div class="prioria-grid">
+            <label class="prioria-field" for="intakeSex">Sexo<select id="intakeSex"><option value="F">Femenino</option><option value="M">Masculino</option><option value="O">Otro / no especificado</option></select></label>
+            <label class="prioria-field" for="intakeAge">Edad<input id="intakeAge" type="number" min="18" max="120" value="35"></label>
+            <label class="prioria-field" for="intakeArrival">Medio de llegada<select id="intakeArrival"><option value="own_means">Medios propios</option><option value="ambulance">Ambulancia</option><option value="police">Carabineros</option><option value="other">Otro</option></select></label>
+          </div>
+          <div class="prioria-vitals"><h3>2. Medición automatizada simulada</h3><div id="vitalsProgress" class="prioria-progress">Inicia la medición para generar valores editables.</div><div class="prioria-grid">
+            <label class="prioria-field">Temperatura (°C)<input id="vitalTemperature" type="number" min="32" max="43" step="0.1" value="36.8"></label>
+            <label class="prioria-field">Presión sistólica (mmHg)<input id="vitalSystolic" type="number" min="50" max="250" value="120"></label>
+            <label class="prioria-field">Presión diastólica (mmHg)<input id="vitalDiastolic" type="number" min="20" max="150" value="80"></label>
+            <label class="prioria-field">Frecuencia cardiaca (lpm)<input id="vitalHeartRate" type="number" min="35" max="220" value="80"></label>
+            <label class="prioria-field">Frecuencia respiratoria (rpm)<input id="vitalRespiratory" type="number" min="6" max="60" value="16"></label>
+            <label class="prioria-field">Saturación de oxígeno (%)<input id="vitalSpo2" type="number" min="50" max="100" value="98"></label>
+          </div><p class="prioria-small">Valores sintéticos para la demostración; puedes editarlos después de la animación. La frecuencia cardiaca se conserva en el episodio simulado, pero la base de entrenamiento disponible no tiene esa variable y el clasificador no la utiliza.</p>
+          <h3>3. Otras variables clínicas simuladas</h3><div class="prioria-grid">
+            <label class="prioria-field">Glasgow (3–15)<input id="vitalGlasgow" type="number" min="3" max="15" value="15"></label>
+            <label class="prioria-field">Dolor EVA (0–10)<input id="vitalEva" type="number" min="0" max="10" value="3"></label>
+            <label class="prioria-field">Glicemia capilar HGT (mg/dL, opcional; no usada por los modelos actuales)<input id="vitalHgt" type="number" min="20" max="1000" placeholder="No siempre se mide"></label>
+          </div><p class="prioria-small">Glasgow y EVA son escalas clínicas; HGT es una medición capilar. HGT no alcanzó el umbral de cobertura del notebook y por eso no forma parte de los clasificadores integrados. En la demo sus valores son simulados y editables.</p></div>
+          <h3>4. Motivo de consulta</h3>
+          <label class="prioria-field" for="intakeComplaint">Describe brevemente qué te trae a urgencias<textarea id="intakeComplaint" maxlength="500" placeholder="Texto libre, máximo 500 caracteres. No incluyas datos personales."></textarea></label>
+          <p class="prioria-small">Los modelos multimodales instalados usan motivo de consulta, sexo, edad, medio de llegada, temperatura, presión sistólica y diastólica, saturación, frecuencia respiratoria, Glasgow y EVA. La frecuencia cardiaca no existe en la base; HGT quedó fuera por cobertura insuficiente. Debajo de cada predicción se muestran las entradas exactas que usó ese modelo.</p>
+          <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px"><button id="submitIntake" class="prioria-action" disabled>Enviar para validación</button><span class="prioria-small">El contador mide cinco minutos reales y no depende de la velocidad de la simulación.</span></div>
+        </div>
+        <div id="prioriaPredictions" class="prioria-result" hidden><h3>5. Resultado algorítmico</h3><div id="predictionCards" class="prioria-models"></div><p id="predictionVote" class="prioria-output"></p><p id="modelAvailability" class="prioria-small"></p></div>
+        <div id="prioriaReview" class="prioria-result" hidden><h3>6. Validación humana y entrada al sistema</h3><p class="prioria-small">Confirma la categoría que se usará en este escenario. Si hay empate, falta algún modelo o venció el contador, la decisión queda a cargo de la validación humana.</p><div class="prioria-category-row"><label class="prioria-field" for="validatedCategory">Categoría validada<select id="validatedCategory"><option value="">Seleccionar C1–C5</option><option value="C1">C1 · Reanimación</option><option value="C2">C2 · Emergencia</option><option value="C3">C3 · Urgente</option><option value="C4">C4 · Menos urgente</option><option value="C5">C5 · No urgente</option></select></label><button id="enrollPatient" class="prioria-action">Validar e incorporar paciente</button><span id="enrollStatus" class="prioria-inline-status"></span></div></div>
+        <div id="prioriaPatientResult" class="prioria-result" hidden></div>
+      </div>
+    </section>
+  </main>
+  <script>
+  const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),seek=document.getElementById('seek'),clock=document.getElementById('clock'),agentClock=document.getElementById('agentClock'),tip=document.getElementById('tooltip'),img=new Image();
+  const colors=['#d62828','#f77f00','#fcbf49','#277da1','#43aa8b'];let scene=null,seconds=0,speed=30,playing=false,last=performance.now(),hover=[];
+  function setPlaybackSpeed(value){speed=Number(value);document.querySelectorAll('#speeds button').forEach(button=>button.classList.toggle('active',Number(button.dataset.speed)===speed));const selector=document.getElementById('agentSpeed');if(selector)selector.value=String(speed)}
+  const speedBox=document.getElementById('speeds');[1,2,5,10,30,60,80,120].forEach(v=>{let b=document.createElement('button');b.textContent='x'+v;b.dataset.speed=v;if(v===30)b.classList.add('active');b.onclick=()=>setPlaybackSpeed(v);speedBox.appendChild(b)});
+  img.src='/assets/floorplan.jpg';img.onload=draw;
+  function fmt(t){const day=Math.floor(t/86400)+1,within=Math.floor(t%86400),h=Math.floor(within/3600),m=Math.floor(within%3600/60),s=within%60;return `Día ${day} · ${[h,m,s].map(x=>String(x).padStart(2,'0')).join(':')}`}
+  function sample(path,f){if(!path||path.length===0)return[0,0];if(path.length===1)return path[0];let lens=[],total=0;for(let i=0;i<path.length-1;i++){let d=Math.abs(path[i+1][0]-path[i][0])+Math.abs(path[i+1][1]-path[i][1]);lens.push(d);total+=d}if(total===0)return path.at(-1);let left=total*f;for(let i=0;i<lens.length;i++){if(left<=lens[i]||i===lens.length-1){let q=lens[i]?left/lens[i]:1;return[path[i][0]+(path[i+1][0]-path[i][0])*q,path[i][1]+(path[i+1][1]-path[i][1])*q]}left-=lens[i]}return path.at(-1)}
+  function updatePlaybackIndicators(){
+    const formatted=fmt(seconds),agentState=document.getElementById('agentPlaybackState'),agentPlay=document.getElementById('agentPlay'),agentReset=document.getElementById('agentReset'),agentSpeed=document.getElementById('agentSpeed');
+    clock.textContent=formatted;agentClock.textContent=formatted;
+    if(agentState)agentState.textContent=!scene?'Sin simulación cargada':playing?`En reproducción · ×${speed}`:seconds>=scene.duration_seconds?'Simulación finalizada':'En pausa';
+    if(agentPlay)agentPlay.disabled=!scene;if(agentReset)agentReset.disabled=!scene;if(agentSpeed)agentSpeed.disabled=!scene;
+    if(!scene)return;
+    const i=Math.min(scene.frames.segments.length-1,Math.floor(seconds/60)),seg=scene.frames.segments[Math.max(0,i)];if(!seg)return;
+    seek.value=String(Math.floor(seconds/60)*60);document.getElementById('arrived').textContent=seg.a;document.getElementById('inside').textContent=seg.p.length;
+    document.getElementById('waiting').textContent=seg.p.filter(p=>['general','c2'].includes(p[2])).length;
+    document.getElementById('care').textContent=seg.p.filter(p=>['box','resuscitation'].includes(p[2])).length;document.getElementById('departed').textContent=seg.d;
+    document.getElementById('play').textContent=playing?'⏸ Pausar':'▶ Reproducir';document.getElementById('play').classList.toggle('active',playing);
+    if(agentPlay){agentPlay.textContent=playing?'⏸ Pausar':'▶ Reproducir';agentPlay.classList.toggle('active',playing)}
+    const simulationMinute=(scene.frames.start_minute||0)+seconds/60;
+    if(scene.variant?.startsWith('prioria_beam')&&pairedComparisonData)syncBeamTreeAtMinute(simulationMinute);
+    updateNurseFloatStatus(simulationMinute);
+  }
+  function draw(){updatePlaybackIndicators();const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width||!r.height)return;if(canvas.width!==Math.round(r.width*dpr)||canvas.height!==Math.round(r.height*dpr)){canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);if(!img.complete||!img.naturalWidth||!scene)return;const grid=scene.frames.grid||[66,41],cols=grid[0],rows=grid[1],scale=Math.min(r.width/cols,r.height/rows),w=cols*scale,h=rows*scale,ox=(r.width-w)/2,oy=(r.height-h)/2;ctx.drawImage(img,ox,oy,w,h);hover=[];
+    const i=Math.min(scene.frames.segments.length-1,Math.floor(seconds/60)),f=Math.min(1,(seconds-i*60)/60),seg=scene.frames.segments[Math.max(0,i)];if(!seg)return;let waiting=0,care=0;
+    for(const p of seg.p){const phase=p.length>5?Math.max(0,Math.min(1,(f-p[4])/p[5])):f,[gx,gy]=sample(p[3],phase),x=ox+gx*scale,y=oy+gy*scale,rad=Math.max(5,scale*.27);if(['general','c2'].includes(p[2]))waiting++;if(['box','resuscitation'].includes(p[2]))care++;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fillStyle=colors[p[1]]||'#777';ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(7,scale*.28)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('C'+(p[1]+1),x,y);hover.push({x,y,r:rad,label:`${p[0]} · C${p[1]+1} · ${p[2]}`})}
+    for(const a of seg.s){const phase=a.length>6?Math.max(0,Math.min(1,(f-a[5])/a[6])):f,[gx,gy]=sample(a[4],phase),x=ox+gx*scale,y=oy+gy*scale,rad=Math.max(6,scale*.28);ctx.fillStyle=a[2];ctx.strokeStyle='#fff';ctx.lineWidth=1.2;if(a[3]==='x'){ctx.beginPath();ctx.moveTo(x-rad,y-rad);ctx.lineTo(x+rad,y+rad);ctx.moveTo(x+rad,y-rad);ctx.lineTo(x-rad,y+rad);ctx.strokeStyle=a[2];ctx.lineWidth=2.6;ctx.stroke()}else{ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();ctx.stroke()}hover.push({x,y,r:rad+2,label:a[1]})}
+    
+  }
+  function tick(now){const dt=Math.min(.25,(now-last)/1000);last=now;if(playing&&scene){seconds+=dt*speed;if(seconds>=scene.duration_seconds){seconds=scene.duration_seconds;playing=false}}draw();requestAnimationFrame(tick)}requestAnimationFrame(tick);
+  function togglePlayback(){if(prioriaInteraction){prioriaById('interactionStatus').textContent='La simulación permanece pausada mientras la cabina está activa.';return}if(!scene)return;if(seconds>=scene.duration_seconds)seconds=0;playing=!playing;last=performance.now();draw()}
+  function resetPlayback(){if(prioriaInteraction){prioriaById('interactionStatus').textContent='Termina la interacción antes de reiniciar el reloj.';return}seconds=0;playing=false;last=performance.now();draw()}
+  document.getElementById('play').onclick=togglePlayback;document.getElementById('agentPlay').onclick=togglePlayback;
+  document.getElementById('reset').onclick=resetPlayback;document.getElementById('agentReset').onclick=resetPlayback;
+  document.getElementById('agentSpeed').onchange=e=>setPlaybackSpeed(e.target.value);
+  seek.onpointerdown=()=>{if(prioriaInteraction)return;playing=false;draw()};seek.oninput=()=>{if(prioriaInteraction)return;seconds=Number(seek.value);draw()};
+  canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let hit=null,best=1e9;for(const p of hover){const d=(x-p.x)**2+(y-p.y)**2;if(d<(p.r+4)**2&&d<best){hit=p;best=d}}if(hit){tip.textContent=hit.label;tip.style.display='block';tip.style.left=Math.min(x+10,r.width-240)+'px';tip.style.top=Math.max(y-24,4)+'px'}else tip.style.display='none'};canvas.onmouseleave=()=>tip.style.display='none';window.addEventListener('resize',draw);
+  const value=id=>Number(document.getElementById(id).value);
+  function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  function csv(rows){if(!rows.length)return '';const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))],cell=v=>{const s=v==null?'':typeof v==='object'?JSON.stringify(v):String(v);return '"'+s.replaceAll('"','""')+'"'};return [keys.map(cell).join(','),...rows.map(r=>keys.map(k=>cell(r[k])).join(','))].join('\r\n')}
+  function renderBars(id,rows,maxValue,format){const el=document.getElementById(id);if(!rows?.length){el.innerHTML='<div class="chart-empty">Sin datos en el período</div>';return}el.innerHTML=rows.map(row=>{const value=row.value!==undefined?row.value:(row.count??row.minutes??0),label=row.label??'',height=value==null?0:(maxValue?Math.min(100,100*value/maxValue):0),shown=format(value),detail=[row.n!=null?`n=${row.n}`:'',row.capacity!=null?`capacidad=${row.capacity}`:''].filter(Boolean).join(' · '),color=row.color?`background:${row.color};`:'';return `<div class="bar-item" title="${label}: ${shown}${detail?` (${detail})`:''}"><span class="bar-value">${shown}</span><div class="bar-track"><i style="height:${height}%;${color}"></i></div><span class="bar-label">${label}</span></div>`}).join('')}
+  document.querySelectorAll('.tabs button').forEach(button=>button.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('.tab-panel').forEach(panel=>panel.hidden=panel.id!==button.dataset.tab);if(button.dataset.tab==='simulationPanel')draw();if(button.dataset.tab==='prioriaPanel')syncPriorIAStartButton()});
+  function renderDashboard(charts){renderBars('arrivalsChart',charts.arrivals_by_hour.map((value,h)=>({label:String(h).padStart(2,'0'),value})),Math.max(1,...charts.arrivals_by_hour),v=>String(v));const severityColors={C1:'#d62828',C2:'#f77f00',C3:'#fcbf49',C4:'#277da1',C5:'#43aa8b'};renderBars('categoriesChart',Object.entries(charts.category_counts).map(([label,value])=>({label,value,color:severityColors[label]})),Math.max(1,...Object.values(charts.category_counts)),v=>String(v));const abandonment=document.getElementById('abandonChart'),pct=charts.abandonment_percent;abandonment.innerHTML=`<div class="abandon-value">${pct.toFixed(1)}%</div><div class="abandon-track"><i style="width:${Math.min(100,pct)}%"></i></div>`;renderBars('waitChart',charts.wait_by_stage.map(x=>({label:x.label.replace('Espera ','').replace('Permanencia total (LOS)','LOS'),value:x.minutes,n:x.n})),Math.max(1,...charts.wait_by_stage.map(x=>x.minutes||0)),v=>v==null?'N/D':`${v}m`);for(const [group,id] of [['physical','utilPhysical'],['human','utilHuman'],['prioria','utilPriorIA']]){renderBars(id,charts.utilization.filter(x=>x.group===group).map(x=>({label:x.label,value:x.value,capacity:x.capacity})),100,v=>`${v}%`)}document.getElementById('stateList').innerHTML=charts.patient_states.map(x=>`<div class="state-item">${x.label}<b>${x.value}</b></div>`).join('')}
+  document.getElementById('downloadPatients').onclick=()=>{if(!scene)return;const patients=scene.trace.filter(x=>x.event==='patient_summary').map(({event,...row})=>row);download('prioria_v5_pacientes.csv',csv(patients),'text/csv;charset=utf-8')};
+  document.getElementById('downloadTrace').onclick=()=>{if(!scene)return;const events=scene.trace.filter(x=>x.event!=='patient_summary').map(x=>JSON.stringify(x)).join('\n');download('prioria_v5_eventos.jsonl',events,'application/x-ndjson')};
+  async function run(){const btn=document.getElementById('run'),status=document.getElementById('runStatus'),alert=document.getElementById('alert');alert.style.display='none';const physicians=['internists','traumatologists','surgeons'].reduce((n,id)=>n+value(id),0);if(physicians<1||physicians>8){alert.textContent='La dotación médica debe sumar entre 1 y 8.';alert.style.display='block';return}btn.disabled=true;status.textContent='Generando período y calentamiento…';playing=false;try{const payload={seed:value('seed'),simulation_days:value('days'),warmup_days:value('warmup'),demand_multiplier:value('demand'),prioria_adoption_rate:value('adoption'),admission_desks:value('admission'),prioria_cabins:value('cabins'),triage_stations:value('triageStations'),triage_nurses:value('triageNurses'),attention_nurses:value('attentionNurses'),internists:value('internists'),traumatologists:value('traumatologists'),surgeons:value('surgeons'),general_chairs:value('generalChairs'),c2_chairs:value('c2Chairs'),resuscitation_beds:value('beds')};const res=await fetch('/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await res.json();if(!res.ok)throw Error(data.detail||'No se pudo ejecutar la simulación');scene={frames:data.frames,summary:data.summary,trace:data.trace,duration_seconds:data.summary.simulation_days*86400};document.querySelectorAll('.metrics,.dashboard,.summary,.downloads').forEach(el=>el.style.display='');renderDashboard(data.charts);document.getElementById('kpiDischarged').textContent=data.summary.discharged;document.getElementById('kpiHospitalized').textContent=data.summary.hospitalized;document.getElementById('kpiAbandonment').textContent=`${data.charts.abandonment_percent.toFixed(1)}%`;const los=data.charts.wait_by_stage.find(x=>x.label==='Permanencia total (LOS)');document.getElementById('kpiLos').textContent=los?.minutes==null?'N/D':`${los.minutes} min`;document.getElementById('kpiHospRate').textContent=`${(100*data.summary.hospitalization_rate).toFixed(1)}%`;document.getElementById('kpiPriorIAPatients').textContent=data.charts.prioria_patients;document.getElementById('kpiPriorIAPercent').textContent=`${data.charts.prioria_patients_percent.toFixed(1)}% de la cohorte`;seconds=0;seek.min='0';seek.max=String(scene.duration_seconds);seek.step='60';seek.value='0';seek.disabled=false;document.getElementById('endLabel').textContent=`Día ${data.summary.simulation_days}`;document.getElementById('message').textContent=`Calentamiento: ${data.summary.warmup_days} día(s) · Ventana medida: ${data.summary.simulation_days} día(s) · Cohorte: ${data.summary.generated} pacientes. Consulta los resultados en Indicadores.`;document.getElementById('summary').innerHTML=`<span>Altas <b>${data.summary.discharged}</b></span><span>Hospitalizados <b>${data.summary.hospitalized}</b></span><span>Abandonos <b>${data.summary.abandoned}</b></span><span>Espera media <b>${data.summary.mean_total_wait_minutes.toFixed(1)} min</b></span><span>Llegadas de calentamiento <b>${data.summary.warmup_patients}</b> (excluidas de métricas)</span>`;document.getElementById('downloadPatients').disabled=false;document.getElementById('downloadTrace').disabled=false;playing=true;document.getElementById('play').textContent='⏸ Pausar';document.getElementById('play').classList.add('active');last=performance.now();status.textContent=`Listo: ${data.summary.generated_total_with_warmup} pacientes generados en total, ${data.summary.generated} dentro del período medido.`;draw()}catch(e){alert.textContent=e.message;alert.style.display='block';status.textContent='Error al ejecutar';}finally{btn.disabled=false}}
+  document.getElementById('run').onclick=run;
+  let pairedComparisonData=null,pairedRunConfig=null,activeTreeSearchId=null,activeTreeStateKey=null;
+  const armNames={traditional:'Sin PriorIA · flujo tradicional',prioria_reactive:'Con PriorIA · despacho reactivo',prioria_beam:'Con PriorIA · búsqueda en haz',prioria_beam_flexible:'PriorIA · haz + enfermería flexible'};
+  function esc(value){return String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
+  function fmtMetric(value,suffix=''){return value==null?'N/D':`${Number(value).toFixed(2)}${suffix}`}
+  function delta(a,b){return a==null||b==null?null:Number(a)-Number(b)}
+  function renderComparisonTable(data){
+    const rows=data.results||[],metricColumns=[
+      ['Llegada–consulta','mean_arrival_to_first_consult_minutes',' min'],
+      ['Espera total','mean_total_wait_minutes',' min'],
+      ['Permanencia (LOS)','mean_length_of_stay_minutes',' min'],
+      ['Abandono','abandonment_percent','%'],
+      ['P90 espera','p90_total_wait_minutes',' min'],
+      ['Consultados','consulted_percent','%'],
+      ['Préstamos triage→atención','triage_nurse_float_assignments',''],
+      ['Cómputo','compute_seconds',' s']
+    ];
+    const body=rows.map(r=>{
+      const label=armNames[r.policy]||r.label;
+      const adoption=r.policy==='traditional'?'':`<small style="display:block;color:#718292">Adopción observada PriorIA: ${fmtMetric(r.prioria_user_percent,'%')}</small>`;
+      const cells=metricColumns.map(([_,key,suffix])=>`<td>${key==='triage_nurse_float_assignments'?String(r[key]||0):fmtMetric(r[key],suffix)}</td>`).join('');
+      return `<tr class="${r.policy.startsWith('prioria_beam')?'highlight':''}"><td><b>${esc(label)}</b>${adoption}</td>${cells}</tr>`
+    }).join('');
+    const table=`<div style="overflow-x:auto"><table class="comparison-table"><thead><tr><th>Política</th>${metricColumns.map(([label])=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+    for(const id of ['comparisonTable','agentTable']){const el=document.getElementById(id);if(el)el.innerHTML=table}
+    const base=rows.find(r=>r.policy==='traditional'),reactive=rows.find(r=>r.policy==='prioria_reactive'),beam=rows.find(r=>r.policy==='prioria_beam'),flexible=rows.find(r=>r.policy==='prioria_beam_flexible');
+    const effects=[
+      {title:'Efecto del flujo PriorIA',subtitle:'Reactivo − tradicional',a:reactive,b:base},
+      {title:'Aporte incremental del haz',subtitle:'Haz − reactivo con PriorIA',a:beam,b:reactive},
+      {title:'Aporte de enfermería flexible',subtitle:'Haz + apoyo − haz fijo',a:flexible,b:beam}
+    ];
+    const selected=['mean_arrival_to_first_consult_minutes','mean_total_wait_minutes','mean_length_of_stay_minutes','abandonment_percent'];
+    const labels={mean_arrival_to_first_consult_minutes:'Llegada–consulta',mean_total_wait_minutes:'Espera total',mean_length_of_stay_minutes:'LOS',abandonment_percent:'Abandono'};
+    const cards=effects.map(effect=>`<div class="effect-card"><strong>${effect.title}</strong><div>${effect.subtitle}</div><div class="effect-values">${selected.map(key=>{const d=delta(effect.a?.[key],effect.b?.[key]);const suffix=key==='abandonment_percent'?' pp':' min';return `<span>${labels[key]}: <b>${d==null?'N/D':`${d>0?'+':''}${d.toFixed(2)}${suffix}`}</b></span>`}).join('')}</div></div>`).join('');
+    for(const id of ['comparisonEffects','agentEffects']){const el=document.getElementById(id);if(el)el.innerHTML=cards}
+    const maxWait=Math.max(1,...rows.map(r=>Number(r.mean_total_wait_minutes)||0));
+    renderBars('agentWaitChart',rows.map(r=>({label:armNames[r.policy],value:r.mean_total_wait_minutes})),maxWait,v=>v==null?'N/D':`${Number(v).toFixed(1)}m`);
+    renderBars('agentOutcomeChart',rows.flatMap(r=>[{label:`${armNames[r.policy]} · abandono`,value:r.abandonment_percent},{label:`${armNames[r.policy]} · no consultados`,value:100-Number(r.consulted_percent||0)}]),100,v=>`${Number(v).toFixed(1)}%`);
+  }
+  function buildSearchTreeIndex(trace){
+    const starts=[],byId=new Map();
+    for(const event of trace||[]){
+      if(!String(event.event||'').startsWith('agent_search_'))continue;
+      if(event.event==='agent_search_started')starts.push(event);
+      if(!byId.has(event.search_id))byId.set(event.search_id,[]);byId.get(event.search_id).push(event);
+    }
+    return{searchStarts:starts,searchTreesById:byId};
+  }
+  function latestEventIndex(events,minute){let low=0,high=events.length;while(low<high){const mid=(low+high)>>1;if(Number(events[mid].minute)<=minute)low=mid+1;else high=mid}return low}
+  function updateNurseFloatStatus(minute){
+    const el=document.getElementById('nurseFloatStatus');if(!el)return;
+    if(!scene||scene.variant!=='prioria_beam_flexible'){
+      el.textContent='La reasignación temporal solo se aplica en “PriorIA · haz + enfermería flexible”. El brazo de haz fijo sirve como comparación.';return
+    }
+    if(Number(pairedComparisonData?.triage_nurses||0)<=Number(pairedComparisonData?.protected_triage_nurses||1)){
+      el.textContent='Sin préstamos: la reserva protegida ocupa toda la dotación de triage; se necesita al menos una enfermera adicional para compartir capacidad.';return
+    }
+    const history=scene.nurseFloatHistory||{},states=history.states||[],loans=history.loans||[],stateIndex=latestEventIndex(states,minute),loanIndex=latestEventIndex(loans,minute),state=stateIndex?states[stateIndex-1]:null,loan=loanIndex?loans[loanIndex-1]:null,threshold=pairedComparisonData?.triage_to_attention_threshold_percent??65;
+    if(!state){el.innerHTML=minute<15?`<b>Apoyo de enfermería desactivado.</b> Se necesitan 15 minutos de historia completa para evaluar el umbral de ${threshold}%.`:`<b>Sin préstamos todavía.</b> No se ha activado el umbral de ${threshold}% con capacidad de triage elegible; puede estar bajo el umbral o existir demanda de triage/C1.`;return}
+    const stateText=state.event==='nurse_float_policy_activated'?'habilitado':'suspendido';
+    const utilization=`${Number(state.attention_utilization_percent||0).toFixed(1)}%`;
+    const latestAction=loan?`Último préstamo: ${esc(loan.patient_id||'paciente')} · triage → atención a las ${String(Math.floor((Number(loan.minute)%1440)/60)).padStart(2,'0')}:${String(Math.floor(Number(loan.minute)%60)).padStart(2,'0')}.`:'Aún no se ha asignado una enfermera de triage a una tarea de atención.';
+    el.innerHTML=`<b>Apoyo ${stateText}.</b> Última utilización móvil al cambiar el estado: ${utilization} · activación ${threshold}% · ${loanIndex} préstamo(s) hasta este momento. ${latestAction}`
+  }
+  function resetBeamTreeView(){
+    activeTreeSearchId=null;activeTreeStateKey=null;
+    document.getElementById('beamTree').innerHTML='';
+    document.getElementById('treeSummary').textContent='El árbol aparecerá automáticamente cuando PriorIA inicie una decisión de asignación.';
+    document.getElementById('treeNodeInfo').textContent='Cada nodo representa una alternativa paciente–médico/box. La ruta seleccionada se resaltará al avanzar la simulación.';
+    document.getElementById('treePlaybackState').textContent='Esperando una decisión factible…';
+  }
+  function renderBeamTree(searchId,patientId=null,revealDepth=0,showAll=false,animateRoute=true,currentMinute=null){
+    if(!pairedComparisonData||!searchId)return;
+    const events=scene?.searchTreesById?.get(searchId)||[],nodes=events.filter(e=>e.event==='agent_search_node'),levels=events.filter(e=>e.event==='agent_search_level'),start=events.find(e=>e.event==='agent_search_started'),done=events.find(e=>e.event==='agent_search_completed');
+    if(!nodes.length){document.getElementById('beamTree').innerHTML='';document.getElementById('treeSummary').textContent='No hay nodos registrados para esta decisión.';return}
+    const maxAvailableDepth=Math.max(0,...nodes.map(n=>Number(n.depth)||0)),visibleDepth=showAll?maxAvailableDepth:revealDepth;
+    const visibleNodes=nodes.filter(n=>Number(n.depth)<=visibleDepth),groups=new Map();for(const n of visibleNodes){if(!groups.has(n.depth))groups.set(n.depth,[]);groups.get(n.depth).push(n)}
+    const selectedPathIds=done?.selected_path_node_ids||[],selectedPathNodes=new Set(selectedPathIds);
+    const selectedAssignments=done?.selected_assignments||[];
+    const targetNode=patientId?nodes.find(n=>n.node_type==='action'&&n.patient_id===patientId&&selectedPathNodes.has(n.node_id)):null;
+    const targetIndex=targetNode?selectedPathIds.indexOf(targetNode.node_id):-1;
+    const routePath=targetIndex>=0?selectedPathIds.slice(0,targetIndex+1):showAll?selectedPathIds:[];
+    const routeNodes=new Set(routePath),routeIndex=new Map(routePath.map((id,i)=>[id,i]));
+    for(const values of groups.values())values.sort((a,b)=>(a.rank||0)-(b.rank||0));
+    const NODE_R=17,HORIZONTAL_GAP=300,VERTICAL_GAP=145;
+    const allDepths=nodes.map(n=>Number(n.depth)||0);
+    const maxDepth=Math.max(0,...allDepths);
+    const countsByDepth=allDepths.map(depth=>allDepths.filter(value=>value===depth).length);
+    const maxCount=Math.max(1,...countsByDepth);
+    const width=Math.max(760,180+maxDepth*HORIZONTAL_GAP);
+    const height=Math.max(450,110+maxCount*VERTICAL_GAP);
+    const positions=new Map(),svg=document.getElementById('beamTree');
+    const root=groups.get(0)?.[0];
+    if(root)positions.set(root.node_id,{x:65,y:height/2});
+    for(let d=1;d<=visibleDepth;d++){
+      const layer=groups.get(d)||[],gap=height/(layer.length+1),x=245+(d-1)*HORIZONTAL_GAP;
+      layer.forEach((n,i)=>positions.set(n.node_id,{x:x,y:gap*(i+1)}));
+    }
+    const lines=['<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#647889"/></marker><marker id="arrowSelected" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0095a8"/></marker></defs>'];
+    for(const node of visibleNodes){
+      const here=positions.get(node.node_id),parent=positions.get(node.parent_id);
+      if(!here||!parent)continue;
+      const step=routeIndex.get(node.node_id);
+      const onRoute=step!==undefined&&(step===0||routeNodes.has(node.parent_id));
+      let edgeClass='tree-edge',style='';
+      if(onRoute){
+        if(animateRoute&&step===routePath.length-1){
+          edgeClass+=' route-entering';
+          const duration=Math.max(.12,Math.min(.9,60/Math.max(1,speed)/Math.max(1,routePath.length)));
+          style=' style="animation-duration:'+duration+'s"';
+        }else edgeClass+=' route-traversed';
+      }else if(selectedPathNodes.has(node.node_id))edgeClass+=' selected';
+      const x1=parent.x+NODE_R+3,x2=here.x-NODE_R-3,dx=x2-x1;
+      const curve='M'+x1+','+parent.y+' C'+(x1+dx*.32)+','+parent.y+' '+(x2-dx*.32)+','+here.y+' '+x2+','+here.y;
+      lines.push('<path class="'+edgeClass+'" pathLength="1" d="'+curve+'"'+style+'/>');
+    }
+    for(let d=0;d<=visibleDepth;d++){
+      const layer=groups.get(d)||[],layerX=d===0?65:245+(d-1)*HORIZONTAL_GAP;
+      const layerTitle=d===0?'Estado':'Decisión '+d;
+      lines.push('<text class="tree-level" x="'+layerX+'" y="25">'+layerTitle+'</text>');
+      for(const node of layer){
+        const pos=positions.get(node.node_id);
+        if(!pos)continue;
+        const rootClass=node.node_type==='root'?' root':node.retained?' retained':' pruned';
+        const isRoute=routeNodes.has(node.node_id),isCurrent=targetNode?.node_id===node.node_id;
+        const pathClass=isRoute?' selected-path':selectedPathNodes.has(node.node_id)?' future-path':'';
+        const currentClass=isCurrent?' route-current':'';
+        let linesText=[];
+        if(node.node_type==='root'){
+          linesText=[
+            (start?.candidate_count||0)+' pacientes candidatos',
+            ((start?.available_physicians||[]).length)+' médicos libres',
+            (start?.available_rooms||0)+' boxes disponibles',
+            (start?.available_nurses||0)+' puestos de enfermería libres'
+          ];
+        }else{
+          const risk=Number(node.abandonment_risk||0)*100;
+          linesText=[
+            node.patient_id+' · '+node.patient_category,
+            (node.task==='reevaluation'?'Reevaluación':'Consulta')+' · '+(node.physician_specialty||''),
+            node.physician_id+' → box '+(node.box_id||'—'),
+            'Espera '+Number(node.wait_minutes||0).toFixed(0)+' min · riesgo '+risk.toFixed(1)+'%',
+            'U '+Number(node.action_utility||0).toFixed(2)+' · '+(node.retained?'retenida':'podada')
+          ];
+        }
+        const title=node.node_type==='root'?node.label:
+          'Alternativa '+(node.retained?'retenida':'podada')+': '+node.patient_id+' '+node.patient_category+
+          ', '+(node.task||'consulta')+' → '+node.physician_id+' / '+(node.box_id||'box')+
+          '; espera '+node.wait_minutes+' min, riesgo de abandono '+(Number(node.abandonment_risk||0)*100).toFixed(1)+
+          '%, utilidad '+node.action_utility;
+        const labelStart=pos.y+NODE_R+13;
+        const labels=linesText.map((t,i)=>'<text class="tree-node-label" x="'+pos.x+'" y="'+(labelStart+i*11)+'">'+esc(t)+'</text>').join('');
+        lines.push('<g class="tree-node'+rootClass+pathClass+currentClass+'" data-node="'+esc(node.node_id)+'">'+
+          '<title>'+esc(title)+'</title><circle cx="'+pos.x+'" cy="'+pos.y+'" r="'+NODE_R+'"/>'+labels+'</g>');
+      }
+    }
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('width',width);svg.setAttribute('height',height);svg.innerHTML=lines.join('');
+    svg.querySelectorAll('.tree-node').forEach(el=>el.onclick=()=>{const item=visibleNodes.find(n=>n.node_id===el.dataset.node);if(!item||item.node_type==='root'){document.getElementById('treeNodeInfo').textContent='Raíz: estado de la cola y recursos disponibles al iniciar esta búsqueda.';return}document.getElementById('treeNodeInfo').innerHTML=`<b>Decisión evaluada por PriorIA</b> · ${esc(item.patient_id)} (${esc(item.patient_category)}${item.task==='reevaluation'?' · reevaluación':''}) → ${esc(item.physician_specialty||'médico')} ${esc(item.physician_id)} / box ${esc(item.box_id||'—')}. Espera acumulada: ${Number(item.wait_minutes||0).toFixed(0)} min. Riesgo sintético de abandono: ${(Number(item.abandonment_risk||0)*100).toFixed(1)}%. Utilidad de la acción: ${Number(item.action_utility||0).toFixed(3)}; acumulada: ${Number(item.cumulative_utility||0).toFixed(3)}. Carga máxima proyectada: ${Number(item.max_projected_work_minutes||0).toFixed(1)} min. Rama ${esc(item.retained?'retenida por el haz':'descartada al podar')}.`});
+    const levelText=levels.filter(l=>Number(l.depth)<=visibleDepth).map(l=>`Capa ${l.depth}: ${l.expanded_count} opciones, ${l.retained_count} retenidas, ${l.pruned_count} podadas`).join(' · ');
+    const minute=currentMinute==null?(start?.minute??0):Number(currentMinute),relative=minute-(pairedComparisonData.warmup_days||0)*1440,clockText=`Día ${Math.floor(relative/1440)+1} · ${String(Math.floor((relative%1440)/60)).padStart(2,'0')}:${String(relative%60).padStart(2,'0')}`;
+    const assignment=patientId?selectedAssignments.find(a=>a.patient_id===patientId):null;
+    const pathText=selectedAssignments.map((a,i)=>`${i+1}. ${esc(a.patient_id)} → ${esc(a.physician_id)}/box ${esc(a.box_id||'—')}`).join(' · ');
+    const currentText=assignment?`<b>Decisión de PriorIA para ${esc(assignment.patient_id)}:</b> asignar a ${esc(assignment.physician_id)} / box ${esc(assignment.box_id||'—')} · espera ${Number(assignment.wait_minutes||0).toFixed(0)} min · riesgo ${(Number(assignment.abandonment_risk||0)*100).toFixed(1)}%.`:'La búsqueda se reproduce de izquierda a derecha: cada capa muestra alternativas de asignación; al avanzar el reloj, se añade la siguiente capa.';
+    document.getElementById('treeSummary').innerHTML=`<b>${clockText}</b> · ${start?.candidate_count||0} pacientes elegibles · B=${start?.beam_width||'—'}, H=${start?.search_depth||'—'}<br>${levelText||'Estado inicial; aún sin capas expandidas.'}<br>${currentText}<br><b>Plan elegido:</b> ${pathText||done?.reason||'Sin asignación factible.'}`;
+    if(!assignment)document.getElementById('treeNodeInfo').textContent='El trazo turquesa se anima de izquierda a derecha: cada capa es una asignación candidata de PriorIA; las alternativas retenidas y podadas permanecen visibles.';
+    activeTreeSearchId=searchId;activeTreeStateKey=`${searchId}|${patientId||'root'}|${revealDepth}|${currentMinute==null?'':Math.floor(Number(currentMinute))}`;
+  }
+  function syncBeamTreeAtMinute(minute){
+    if(!pairedComparisonData)return;
+    const starts=scene?.searchStarts||[],startCount=latestEventIndex(starts,minute),latest=startCount?starts[startCount-1]:null;
+    if(!latest){if(activeTreeSearchId!==null)resetBeamTreeView();document.getElementById('treePlaybackState').textContent='Esperando una decisión factible…';return}
+    const searchEvents=scene.searchTreesById.get(latest.search_id)||[],done=searchEvents.find(e=>e.event==='agent_search_completed'),assignments=done?.selected_assignments||[];
+    const elapsed=Math.max(0,minute-Number(latest.minute)),revealDepth=elapsed<=0?0:Math.min(assignments.length,Math.floor(elapsed*Math.max(1,assignments.length))+1),current=assignments[Math.max(0,revealDepth-1)],patientId=revealDepth>0?current?.patient_id:null;
+    const key=`${latest.search_id}|${patientId||'root'}|${revealDepth}|${Math.floor(minute)}`;
+    if(key!==activeTreeStateKey)renderBeamTree(latest.search_id,patientId,revealDepth,false,true,minute);
+    const index=startCount,relative=minute-(pairedComparisonData.warmup_days||0)*1440;
+    document.getElementById('treePlaybackState').textContent=`Decisión ${index} · Día ${Math.floor(relative/1440)+1} · ${String(Math.floor(((relative%1440)+1440)%1440/60)).padStart(2,'0')}:${String(Math.floor(((relative%60)+60)%60)).padStart(2,'0')}`;
+  }
+  function setAnimationArm(armId){
+    if(!pairedComparisonData)return;const item=pairedComparisonData.animations[armId];if(!item)return;
+    playing=false;document.getElementById('play').textContent='▶ Reproducir';document.getElementById('play').classList.remove('active');
+    scene={...item,variant:armId,...buildSearchTreeIndex(item.trace),nurseFloatHistory:{states:item.trace.filter(e=>['nurse_float_policy_activated','nurse_float_policy_suspended'].includes(e.event)),loans:item.trace.filter(e=>e.event==='nurse_reallocated_to_attention')}};seconds=0;seek.min='0';seek.max=String(item.duration_seconds);seek.step='60';seek.value='0';seek.disabled=false;
+    renderDashboard(item.charts);const s=item.summary,charts=item.charts;
+    document.getElementById('kpiDischarged').textContent=s.discharged;document.getElementById('kpiHospitalized').textContent=s.hospitalized;document.getElementById('kpiAbandonment').textContent=`${charts.abandonment_percent.toFixed(1)}%`;
+    const los=charts.wait_by_stage.find(x=>x.label==='Permanencia total (LOS)');document.getElementById('kpiLos').textContent=los?.minutes==null?'N/D':`${los.minutes} min`;document.getElementById('kpiHospRate').textContent=`${(100*s.hospitalization_rate).toFixed(1)}%`;document.getElementById('kpiPriorIAPatients').textContent=charts.prioria_patients;document.getElementById('kpiPriorIAPercent').textContent=`${charts.prioria_patients_percent.toFixed(1)}% de la cohorte`;
+    document.getElementById('seek').disabled=false;document.getElementById('endLabel').textContent=`Día ${s.simulation_days}`;document.getElementById('summary').innerHTML=`<span>Altas <b>${s.discharged}</b></span><span>Hospitalizados <b>${s.hospitalized}</b></span><span>Abandonos <b>${s.abandoned}</b></span><span>Espera media <b>${s.mean_total_wait_minutes.toFixed(1)} min</b></span><span>Pacientes medidos <b>${s.generated}</b></span>`;
+    document.getElementById('downloadPatients').disabled=false;document.getElementById('downloadTrace').disabled=false;document.getElementById('message').textContent=`Animación: ${armNames[armId]} · semilla ${pairedComparisonData.seed}. El árbol de decisiones se sincroniza con el reloj de esta corrida.`;
+    if(armId.startsWith('prioria_beam')){activeTreeStateKey=null;syncBeamTreeAtMinute(item.frames.start_minute||0)}else{resetBeamTreeView();document.getElementById('treePlaybackState').textContent='Disponible al reproducir una política de PriorIA + haz.'}draw();
+  }
+  async function runAgentComparison(source='agent'){
+    const runButton=document.getElementById('run'),agentButton=document.getElementById('runAgent'),status=document.getElementById(source==='simulation'?'runStatus':'agentStatus'),alert=document.getElementById(source==='simulation'?'alert':'agentAlert');
+    if(prioriaInteraction){alert.textContent='Termina o deriva la interacción activa antes de reemplazar el escenario.';alert.style.display='block';return}
+    alert.style.display='none';const physicianCount=['internists','traumatologists','surgeons'].reduce((n,id)=>n+value(id),0);
+    if(physicianCount<1||physicianCount>8){alert.textContent='La dotación médica debe sumar entre 1 y 8.';alert.style.display='block';return}
+    runButton.disabled=agentButton.disabled=true;status.textContent='Ejecutando cuatro políticas pareadas del flujo completo…';playing=false;
+    const payload={seed:value('seed'),simulation_days:value('days'),warmup_days:value('warmup'),demand_multiplier:value('demand'),prioria_adoption_rate:value('adoption'),admission_desks:value('admission'),prioria_cabins:value('cabins'),triage_stations:value('triageStations'),triage_nurses:value('triageNurses'),attention_nurses:value('attentionNurses'),internists:value('internists'),traumatologists:value('traumatologists'),surgeons:value('surgeons'),general_chairs:value('generalChairs'),c2_chairs:value('c2Chairs'),resuscitation_beds:value('beds'),beam_width:value('agentB'),search_depth:value('agentH'),duration_variability:value('agentVar'),reevaluation_duration_factor:value('agentReevalDur'),triage_to_attention_threshold_percent:value('agentFloatThreshold')};
+    try{const response=await fetch('/api/agent-comparison',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json();if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail||'No se pudo ejecutar la comparación'));pairedComparisonData=data;pairedRunConfig=payload;prioriaPatientRecords=[];prioriaById('prioriaPatientResult').hidden=true;
+      document.getElementById('pairedEffects').style.display='block';document.getElementById('agentResults').style.display='grid';document.getElementById('pairedAnimationControls').style.display='flex';renderComparisonTable(data);resetBeamTreeView();document.getElementById('animationArm').value='prioria_beam_flexible';setAnimationArm('prioria_beam_flexible');syncPriorIAStartButton();document.getElementById('agentStatus').textContent=`Listo: misma cohorte y recursos · B=${data.beam_width}, H=${data.search_depth} · apoyo triage→atención al ${data.triage_to_attention_threshold_percent}%.`;document.getElementById('runStatus').textContent='Comparación pareada terminada. En Simulación puedes reproducir las tres animaciones.';
+    }catch(error){alert.textContent=error.message;alert.style.display='block';status.textContent='Error al ejecutar'}finally{runButton.disabled=agentButton.disabled=false}
+  }
+  document.getElementById('run').onclick=()=>runAgentComparison('simulation');
+  document.getElementById('runAgent').onclick=()=>runAgentComparison('agent');
+  document.getElementById('animationArm').onchange=e=>setAnimationArm(e.target.value);
+  let prioriaInteraction=null,prioriaTimer=null,prioriaStartSimulationMinute=null,prioriaExpired=false,prioriaPatientRecords=[];
+  const prioriaById=id=>document.getElementById(id);
+  function syncPriorIAStartButton(){const ready=Boolean(pairedComparisonData&&scene);prioriaById('startInteraction').disabled=!ready||Boolean(prioriaInteraction);if(!ready)prioriaById('interactionStatus').textContent='Ejecuta una comparación pareada para cargar el escenario antes de iniciar.';else if(!prioriaInteraction)prioriaById('interactionStatus').textContent=`Escenario cargado · reloj ${prioriaById('clock').textContent}. Al iniciar, la simulación se pausa durante la interacción.`}
+  function runRequestForPriorIA(){return {seed:value('seed'),simulation_days:value('days'),warmup_days:value('warmup'),demand_multiplier:value('demand'),prioria_adoption_rate:value('adoption'),admission_desks:value('admission'),prioria_cabins:value('cabins'),triage_stations:value('triageStations'),triage_nurses:value('triageNurses'),attention_nurses:value('attentionNurses'),internists:value('internists'),traumatologists:value('traumatologists'),surgeons:value('surgeons'),general_chairs:value('generalChairs'),c2_chairs:value('c2Chairs'),resuscitation_beds:value('beds'),beam_width:value('agentB'),search_depth:value('agentH'),duration_variability:value('agentVar'),reevaluation_duration_factor:value('agentReevalDur'),triage_to_attention_threshold_percent:value('agentFloatThreshold')}}
+  function prioriaIntake(){return {sex:prioriaById('intakeSex').value,age:value('intakeAge'),arrival_mode:prioriaById('intakeArrival').value,temperature_c:Number(prioriaById('vitalTemperature').value),systolic_bp:value('vitalSystolic'),diastolic_bp:value('vitalDiastolic'),heart_rate:value('vitalHeartRate'),respiratory_rate:value('vitalRespiratory'),spo2_pct:value('vitalSpo2'),glasgow:value('vitalGlasgow'),eva:value('vitalEva'),hgt:prioriaById('vitalHgt').value.trim()?value('vitalHgt'):null,chief_complaint:prioriaById('intakeComplaint').value.trim()}}
+  function countdownText(total){const min=Math.floor(total/60),sec=total%60;return `${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+  function updatePriorIACountdown(){if(!prioriaInteraction)return;const remaining=Math.max(0,Math.ceil((prioriaInteraction.deadline_epoch_ms-Date.now())/1000));prioriaById('interactionClock').textContent=countdownText(remaining);if(remaining===0&&!prioriaExpired){prioriaExpired=true;prioriaById('interactionStatus').textContent='Tiempo agotado: el episodio debe pasar a triage humano.';prioriaById('submitIntake').textContent='Derivar a triage humano';prioriaById('predictionVote').textContent='Se agotaron los cinco minutos. No se ejecuta ni presenta una predicción; la categoría requiere validación humana.'}}
+  async function startPriorIAInteraction(){
+    if(!pairedComparisonData||!scene){syncPriorIAStartButton();return}
+    if(seconds>=scene.duration_seconds){prioriaById('interactionStatus').textContent='El reloj llegó al final. Reinicia o busca otro minuto de simulación.';return}
+    playing=false;last=performance.now();draw();
+    prioriaStartSimulationMinute=Math.floor((scene.frames.start_minute??((pairedComparisonData.warmup_days||0)*1440))+seconds/60);
+    prioriaById('startInteraction').disabled=true;prioriaById('interactionStatus').textContent='Abriendo cabina…';
+    try{
+      const response=await fetch('/api/prioria/session',{method:'POST'}),data=await response.json();if(!response.ok)throw Error(data.detail||'No se pudo iniciar la interacción');
+      prioriaInteraction=data;prioriaExpired=false;prioriaById('interactionClock').textContent='05:00';prioriaById('prioriaForm').hidden=false;prioriaById('prioriaPredictions').hidden=true;prioriaById('prioriaReview').hidden=true;prioriaById('prioriaPatientResult').hidden=true;prioriaById('intakeComplaint').value='';prioriaById('vitalHgt').value='';prioriaById('submitIntake').disabled=true;prioriaById('submitIntake').textContent='Enviar para validación';
+      prioriaById('interactionStatus').textContent=`Interacción iniciada · el reloj de simulación permanece en el minuto ${prioriaStartSimulationMinute}.`;
+      clearInterval(prioriaTimer);prioriaTimer=setInterval(updatePriorIACountdown,250);
+      const stages=[['temperature_c','vitalTemperature','Midiendo temperatura…'],['systolic_bp','vitalSystolic','Midiendo presión arterial…'],['diastolic_bp','vitalDiastolic','Completando presión arterial…'],['heart_rate','vitalHeartRate','Midiendo frecuencia cardiaca…'],['respiratory_rate','vitalRespiratory','Midiendo frecuencia respiratoria…'],['spo2_pct','vitalSpo2','Midiendo saturación de oxígeno…'],['glasgow','vitalGlasgow','Registrando escala de Glasgow…'],['eva','vitalEva','Registrando escala de dolor EVA…'],['hgt','vitalHgt','Midiendo glicemia capilar HGT…']];
+      for(const [key,id,label] of stages){prioriaById('vitalsProgress').textContent=label;if(data.vitals[key]==null){await new Promise(resolve=>setTimeout(resolve,250));prioriaById('vitalsProgress').textContent='HGT no registrado en este episodio; puede dejarse vacío.';continue}await new Promise(resolve=>setTimeout(resolve,450));prioriaById(id).value=data.vitals[key]}
+      prioriaById('vitalsProgress').textContent='Medición finalizada. Revisa y corrige cualquier valor antes de continuar.';prioriaById('submitIntake').disabled=false;
+    }catch(error){prioriaById('interactionStatus').textContent=error.message;prioriaById('startInteraction').disabled=false}
+  }
+  function renderPriorIAPredictions(result){
+    const featureLabels={chief_complaint:'motivo de consulta',sex:'sexo',age:'edad',arrival_mode:'medio de llegada',temperature_c:'temperatura',systolic_bp:'presión sistólica',diastolic_bp:'presión diastólica',respiratory_rate:'frecuencia respiratoria',spo2_pct:'saturación',glasgow:'Glasgow',eva:'EVA',hgt:'HGT',heart_rate:'frecuencia cardiaca'};
+    const cards=(result.predictions||[]).map(item=>{const prediction=item.category?`<strong>${esc(item.category)}</strong>`:esc(item.message||'No disponible'),used=(item.features||[]).map(name=>featureLabels[name]||name);return `<div class="prioria-model"><b>${esc(item.model)}</b>${prediction}${used.length?`<small style="display:block;margin-top:5px">Entradas del modelo: ${esc(used.join(', '))}</small>`:''}</div>`}).join('');
+    prioriaById('predictionCards').innerHTML=cards||'<div class="prioria-model">No hay predicciones para mostrar.</div>';
+    prioriaById('predictionVote').textContent=result.vote?`Voto preliminar: ${result.vote.category} (${result.vote.votes}/${result.vote.total}). Requiere validación humana.`:(result.message||'Sin mayoría; requiere validación humana.');
+    const models=result.models||[];prioriaById('modelAvailability').textContent=models.length?`Estado de instalación: ${models.map(m=>`${m.model}: ${m.status}${m.feature_mode?` (${m.feature_mode})`:''}`).join(' · ')}.`:result.status==='expired'?'El tiempo se agotó antes de generar predicciones.':'Los tres artefactos compatibles deben estar instalados para mostrar salidas algorítmicas.';
+    prioriaById('prioriaPredictions').hidden=false;prioriaById('prioriaReview').hidden=false;
+    prioriaById('validatedCategory').value=result.vote?.category||'';
+  }
+  async function submitPriorIAIntake(){
+    const intake=prioriaIntake();if(!intake.chief_complaint){prioriaById('interactionStatus').textContent='Escribe un motivo de consulta breve antes de enviar.';return}
+    prioriaById('submitIntake').disabled=true;prioriaById('interactionStatus').textContent='Enviando los datos para validación…';
+    try{const response=await fetch('/api/prioria/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...intake,interaction_id:prioriaInteraction.interaction_id})}),result=await response.json();if(!response.ok)throw Error(result.detail||'No se pudo procesar la interacción');
+      if(result.status==='expired')prioriaExpired=true;renderPriorIAPredictions(result);prioriaById('interactionStatus').textContent=prioriaExpired?'Derivación a triage humano; confirma una categoría para incorporarlo.':'Predicciones recibidas; falta la validación humana.';prioriaById('submitIntake').textContent='Datos enviados';
+    }catch(error){prioriaById('interactionStatus').textContent=error.message;prioriaById('submitIntake').disabled=false}
+  }
+  async function enrollPriorIAPatient(){
+    const category=prioriaById('validatedCategory').value;if(!category){prioriaById('enrollStatus').textContent='Selecciona la categoría que confirma la validación humana.';return}
+    if(!prioriaInteraction){prioriaById('enrollStatus').textContent='Inicia una interacción antes de incorporar al paciente.';return}
+    const intake=prioriaIntake();
+    const currentRecord={arrival_minute:prioriaStartSimulationMinute,sex:intake.sex,age:intake.age,arrival_mode:intake.arrival_mode,triage_category:category,uses_prioria:!prioriaExpired,temperature_c:intake.temperature_c,systolic_bp:intake.systolic_bp,diastolic_bp:intake.diastolic_bp,heart_rate:intake.heart_rate,respiratory_rate:intake.respiratory_rate,spo2_pct:intake.spo2_pct,glasgow:intake.glasgow,eva:intake.eva,hgt:intake.hgt};
+    const payload={...currentRecord,interaction_id:prioriaInteraction.interaction_id,run:pairedRunConfig||runRequestForPriorIA(),simulation_minute:prioriaStartSimulationMinute,validated_category:category,previous_patients:prioriaPatientRecords};
+    prioriaById('enrollPatient').disabled=true;prioriaById('enrollStatus').textContent='Incorporando el episodio y recalculando los cuatro recorridos…';
+    try{
+      const response=await fetch('/api/prioria/enroll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),data=await response.json();if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail||'No se pudo incorporar el paciente'));
+      prioriaPatientRecords=[...prioriaPatientRecords,{...currentRecord,patient_id:data.interactive_episode.patient_id,uses_prioria:data.interactive_episode.used_prioria}];pairedComparisonData=data;renderComparisonTable(data);resetBeamTreeView();prioriaById('animationArm').value='prioria_beam_flexible';setAnimationArm('prioria_beam_flexible');
+      const frameStart=Number(scene.frames.start_minute??((data.warmup_days||0)*1440));seconds=Math.max(0,Math.min(scene.duration_seconds,(prioriaStartSimulationMinute-frameStart)*60));prioriaById('seek').value=String(seconds);last=performance.now();playing=true;draw();
+      const episode=data.interactive_episode,wait=episode.wait_to_first_consult_minutes,routeLabel=episode.route==='prioria'?'PriorIA':episode.route==='resuscitation_direct'?'derivación directa a reanimación':'triage humano por vencimiento',relativeMinute=episode.arrival_minute-(data.warmup_days||0)*1440,projectionClock=`Día ${Math.floor(relativeMinute/1440)+1} · ${String(Math.floor((relativeMinute%1440)/60)).padStart(2,'0')}:${String(relativeMinute%60).padStart(2,'0')}`;prioriaById('prioriaPatientResult').innerHTML=`<h3>Paciente incorporado a la simulación</h3><div class="prioria-output"><b>ID de episodio:</b> ${esc(episode.patient_id)} · <b>Categoría validada:</b> ${esc(episode.validated_category)}<br><b>Espera aproximada hasta primera consulta:</b><br><span class="prioria-wait">${wait==null?'No consultado dentro del horizonte':`${Number(wait).toFixed(0)} min`}</span><p class="prioria-small">Proyección desde ${projectionClock} del reloj simulado, con este episodio y los recursos configurados; no es una predicción clínica ni una garantía. Ruta: ${routeLabel}.</p></div><button id="openEpisodeAnimation" class="prioria-action">Ver recorrido en la simulación 2D</button>`;prioriaById('prioriaPatientResult').hidden=false;prioriaById('openEpisodeAnimation').onclick=()=>{document.querySelector('[data-tab="simulationPanel"]').click();playing=true;last=performance.now();draw()};
+      prioriaById('intakeComplaint').value='';prioriaById('interactionStatus').textContent=`Paciente ${episode.patient_id} agregado; la animación continúa desde el minuto de ingreso.`;prioriaById('enrollStatus').textContent='La cohorte, los indicadores y el árbol ya incluyen el episodio.';prioriaInteraction=null;clearInterval(prioriaTimer);prioriaById('interactionClock').textContent='05:00';prioriaById('prioriaForm').hidden=true;prioriaById('prioriaReview').hidden=true;syncPriorIAStartButton();
+    }catch(error){prioriaById('enrollStatus').textContent=error.message;prioriaById('enrollPatient').disabled=false}
+  }
+  prioriaById('startInteraction').onclick=startPriorIAInteraction;prioriaById('submitIntake').onclick=submitPriorIAIntake;prioriaById('enrollPatient').onclick=enrollPriorIAPatient;
+  prioriaById('intakeComplaint').addEventListener('input',()=>{prioriaById('submitIntake').disabled=!prioriaInteraction||prioriaById('vitalsProgress').textContent.startsWith('Inicia la medición')});
+  syncPriorIAStartButton();
+  </script>
+</body></html>
