@@ -6,7 +6,7 @@ La versión 6.0.1 normaliza la salida multicategoría de CatBoost antes de conve
 
 ## Clasificadores multimodales
 
-La versión de ejecución usa XGBoost, LightGBM y CatBoost reentrenados con texto, sexo, edad, medio de llegada y variables clínicas. HGT quedó fuera por cobertura insuficiente; la fuente tampoco contiene frecuencia cardiaca. Los metadatos declaran las variables utilizadas por cada modelo. Por privacidad, los archivos PKL no se versionan en este repositorio público y se distribuyen por separado.
+El paquete incluye XGBoost, LightGBM y CatBoost reentrenados con texto, sexo, edad, medio de llegada, temperatura, presión sistólica y diastólica, saturación, frecuencia respiratoria, Glasgow y EVA. HGT quedó fuera por cobertura insuficiente; la fuente tampoco contiene frecuencia cardiaca. Los artefactos declaran sus variables en metadatos, y la pantalla muestra las entradas efectivamente usadas por cada modelo.
 
 La partición de prueba se agrupó por paciente: 56.295 episodios de entrenamiento y 13.543 de prueba (35.191 y 8.723 pacientes, respectivamente). Las métricas son de un holdout interno agrupado, no una validación temporal ni externa.
 
@@ -18,15 +18,21 @@ La partición de prueba se agrupó por paciente: 56.295 episodios de entrenamien
 
 LightGBM obtuvo la mayor exactitud y Macro-F1; CatBoost, la mayor balanced accuracy y recall de C1 y C5. El voto 2/3 tuvo cobertura de 99,8% y exactitud de 77,4% entre casos con mayoría (77,3% contando los desacuerdos como no resueltos), por debajo de LightGBM en exactitud. Por eso se presenta como sugerencia y siempre requiere validación humana. El recall de C1/C2 y la matriz de confusión deben interpretarse junto con las métricas globales; estos modelos no están validados para uso clínico.
 
-Los metadatos y las métricas agregadas están en `models/`. Para habilitar predicciones, coloca en esa carpeta los tres PKL recibidos por separado (`prioria_xgboost.pkl`, `prioria_lightgbm.pkl` y `prioria_catboost.pkl`). El entrenamiento se reproduce con [PriorIA_3_modelos_multimodal_Datos2018.ipynb](notebooks/PriorIA_3_modelos_multimodal_Datos2018.ipynb), que lee desde Google Sheets solo las columnas necesarias, agrupa por paciente y exporta modelos y métricas agregadas; **no exporta registros, identificadores ni textos clínicos**. La base no forma parte del ZIP del proyecto. La línea base de texto anterior se conserva en [PriorIA_3_modelos_texto_espanol.ipynb](notebooks/PriorIA_3_modelos_texto_espanol.ipynb).
+Los tres artefactos `.pkl` están incluidos en este repositorio, dentro de `models/`, junto con sus metadatos, el lock de dependencias y métricas agregadas. Así, la profesora puede ejecutar la demo completa sin descargar modelos aparte. El entrenamiento se reproduce con [PriorIA_3_modelos_multimodal_Datos2018.ipynb](notebooks/PriorIA_3_modelos_multimodal_Datos2018.ipynb), que lee desde Google Sheets solo las columnas necesarias, agrupa por paciente y exporta modelos y métricas agregadas; **no exporta registros, identificadores ni textos clínicos**. La base de entrenamiento no forma parte del repositorio. La línea base de texto anterior se conserva en [PriorIA_3_modelos_texto_espanol.ipynb](notebooks/PriorIA_3_modelos_texto_espanol.ipynb).
 
 ## Ejecutar con Docker Desktop en Windows
 
 1. Instala Docker Desktop y espera a que el motor indique que está iniciado.
 2. Descomprime el proyecto en una carpeta local.
 3. Abre PowerShell en esa carpeta (clic derecho → **Abrir en Terminal**) y verifica que `docker --version` responda.
-4. Si tienes el paquete de modelos, copia los tres archivos `.pkl` a `models/`. Si ejecutarás solo la simulación, define `$env:PRIORIA_WITH_MODELS = "false"` antes de construir.
-5. Ejecuta `docker compose up --build` y abre <http://localhost:8505>. Docker usa Python 3.13 para coincidir con la serialización de los modelos. Ejecuta una comparación pareada en **Agente** o **Simulación** y luego abre **PriorIA**.
+4. Construye e inicia la aplicación con los clasificadores habilitados:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+   El paquete usa Python 3.13 para coincidir con la versión registrada al serializar los modelos y el lock instala las dependencias exactas.
+5. Abre <http://localhost:8505>. Ejecuta una comparación pareada en **Agente** o **Simulación**, luego abre **PriorIA** e inicia la interacción.
 6. Para cerrar, presiona `Ctrl+C` y ejecuta `docker compose down`.
 
 Si el puerto 8505 está ocupado, selecciona otro: 

@@ -1,11 +1,7 @@
-# Artefactos de modelos PriorIA V6
+# Modelos multimodales de clasificación de PriorIA V6
 
-Este repositorio conserva los metadatos, métricas agregadas y el lock de dependencias, pero no versiona los archivos serializados `.pkl`. Los modelos se entrenaron con datos hospitalarios no públicos y sus artefactos se entregan por separado para mantenerlos fuera del repositorio público. No subas aquí los PKL ni la base de entrenamiento sin autorización específica.
+Esta versión incluye los artefactos `prioria_xgboost.pkl`, `prioria_lightgbm.pkl` y `prioria_catboost.pkl`, junto con sus metadatos, el lock de dependencias y métricas agregadas. Los modelos usan texto, variables demográficas y signos vitales; HGT quedó fuera por cobertura insuficiente y la fuente no contiene frecuencia cardiaca.
 
-Para habilitar la inferencia, copia desde el paquete de modelos autorizado estos archivos a esta carpeta:
+El holdout fue agrupado por paciente. Los PKL no incluyen registros exportados, identificadores ni textos de pacientes; la base de entrenamiento no forma parte del repositorio. Las métricas son de evaluación interna agrupada, no una validación temporal ni externa.
 
-- `prioria_xgboost.pkl`
-- `prioria_lightgbm.pkl`
-- `prioria_catboost.pkl`
-
-Los metadatos JSON incluidos describen las variables de cada clasificador y las métricas de evaluación agrupada. Sin los PKL, la aplicación puede ejecutarse para usar la simulación; define `PRIORIA_WITH_MODELS=false` antes de construir Docker. El prototipo requiere validación humana y no está validado para atención clínica.
+El prototipo requiere validación humana y no está validado para atención clínica.
