@@ -23,8 +23,14 @@ Los tres artefactos `.pkl` están incluidos en este repositorio, dentro de `mode
 ## Ejecutar con Docker Desktop en Windows
 
 1. Instala Docker Desktop y espera a que el motor indique que está iniciado.
-2. Descomprime el proyecto en una carpeta local.
-3. Abre PowerShell en esa carpeta (clic derecho → **Abrir en Terminal**) y verifica que `docker --version` responda.
+2. En GitHub, selecciona **Code → Download ZIP** y descomprime el repositorio.
+3. En PowerShell, entra a la carpeta `v6` del repositorio (ajusta la ruta si lo guardaste en otra ubicación) y verifica que `docker --version` responda:
+
+   ```powershell
+   cd .\PriorIA_Agente-main\v6
+   docker --version
+   ```
+
 4. Construye e inicia la aplicación con los clasificadores habilitados:
 
    ```powershell
